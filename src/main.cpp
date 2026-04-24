@@ -89,10 +89,10 @@ Scadenza makeKm(const char* nome, uint32_t km) {
 
 Scadenza scadenze[5] = {
   makeData("Assicur", DATA_INIT_GIORNO, DATA_INIT_MESE, DATA_INIT_ANNO),
-  makeData("Revision",      DATA_INIT_GIORNO, DATA_INIT_MESE, DATA_INIT_ANNO),
+  makeData("Revisio",      DATA_INIT_GIORNO, DATA_INIT_MESE, DATA_INIT_ANNO),
   makeData("Bollo",  DATA_INIT_GIORNO, DATA_INIT_MESE, DATA_INIT_ANNO),
-  makeData("Tagli.Dt",  DATA_INIT_GIORNO, DATA_INIT_MESE, DATA_INIT_ANNO),
-  makeKm  ("Tagli.Km",  10000)
+  makeData("Tagl.Dt",  DATA_INIT_GIORNO, DATA_INIT_MESE, DATA_INIT_ANNO),
+  makeKm  ("Tagl.Km",  10000)
 };
 
 
@@ -269,19 +269,52 @@ void loop() {
 
       for (uint8_t i = 0; i < NUM_SCADENZE; i++) {
         uint8_t y = Y_LISTA + (i * 8);
+        
+        char warning = ' ';
+        bool scaduta = false;
+        int giorni = 0;
+
+        if (scadenze[i].tipo == TIPO_DATA) {
+          DateTime scadenza(
+            scadenze[i].valore.data.anno,
+            scadenze[i].valore.data.mese,
+            scadenze[i].valore.data.giorno,
+            0, 0, 0
+          );
+
+          TimeSpan diff = scadenza - rtc.now();
+          giorni = diff.days();
+          scaduta = (giorni < 0);
+
+          if (scaduta) {
+            display.fillRect(0, y, 128, 8, SSD1306_WHITE);
+            display.setTextColor(SSD1306_BLACK);
+          } else {
+            display.setTextColor(SSD1306_WHITE);
+            if (giorni < 31) warning = '!';
+          }
+        } else {
+          display.setTextColor(SSD1306_WHITE);
+        }
 
         display.setCursor(0, y);
         display.printf(i == cursorIndex ? "> %s" : "%s", scadenze[i].nome);
-        display.setCursor(62, y);
-        display.print(":");
+        display.setCursor(58, y);
+        // display.print(":");
 
-        display.setCursor(68, y);
+        // display.setCursor(68, y);
         if (scadenze[i].tipo == TIPO_DATA) {
-          display.printf("%02d/%02d/%04d",
-            scadenze[i].valore.data.giorno,
-            scadenze[i].valore.data.mese,
-            scadenze[i].valore.data.anno
-          );
+          if (scaduta) {
+            display.print("SCADUTA");
+          } else {
+            display.printf("%02d/%02d/%04d%c",
+              scadenze[i].valore.data.giorno,
+              scadenze[i].valore.data.mese,
+              scadenze[i].valore.data.anno,
+              warning
+            );
+          }
+
         } else {
           display.printf("%lu km", scadenze[i].valore.km);
         }
