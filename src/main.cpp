@@ -11,9 +11,9 @@
 #define OLED_RESET    -1
 #define I2C_SDA       8
 #define I2C_SCL       9
-#define BUTTON_UP     11  // btn3 → esp:11
-#define BUTTON_DOWN   10  // btn2 → esp:10
-#define BUTTON_OK     12  // btn1 → esp:12
+#define BUTTON_UP     12  // btn3 → esp:11
+#define BUTTON_DOWN   11  // btn2 → esp:10
+#define BUTTON_OK     10  // btn1 → esp:12
 #define LED_PIN       38
 
 
